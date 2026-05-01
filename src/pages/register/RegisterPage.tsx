@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { ROUTES } from '@/const/routes';
 import type { RegisterRequest } from '@/types/auth';
-import '../login/LoginPage.scss';
+import '../login/components/LoginContent.scss';
 
 export const RegisterPage = () => {
   const { register } = useAuth();
@@ -36,6 +36,8 @@ export const RegisterPage = () => {
   };
 
   return (
+    <>
+    <button className="back-btn" onClick={() => navigate(ROUTES.HOME)}>← Back to urls</button>
     <div className="auth-page">
       <form className="auth-form" onSubmit={handleSubmit}>
         <h1 className="auth-form__title">Create Account</h1>
@@ -103,5 +105,6 @@ export const RegisterPage = () => {
         </p>
       </form>
     </div>
+    </>
   );
 };

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { axiosInstance } from '@/services/api/axios';
+import apiClient from '@/services/auth/apiClient';
 import { ShortLinkAPI } from '@/services/api/stortLink/shortlink-api';
 import type { ShortLink } from '@/types/shortLink';
 import './ShortUrlInfoContent.scss';
@@ -14,7 +14,7 @@ export const ShortUrlInfoContent = () => {
 
   const fetchShortLink = async () => {
     try {
-      const data = await ShortLinkAPI.getById(axiosInstance, Number(id));
+      const data = await ShortLinkAPI.getById(apiClient, Number(id));
       setShortLink(data);
     } catch {
       setError('Failed to fetch short link');

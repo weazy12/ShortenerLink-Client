@@ -1,27 +1,36 @@
 
 import { useState } from 'react'
-import { axiosInstance } from '@/services/api/axios'
+import apiClient from '@/services/auth/apiClient'
 import { ShortLinkAPI } from '@/services/api/stortLink/shortlink-api'
+import type { ShortLink } from '@/types/shortLink'
+import { SHORTLINK_VALIDATION } from '@/validations/shortlink-schema'
 import './AddUrlForm.scss'
 
 interface AddUrlFormProps {
   onAdded?: () => void
+  shortLinks?: ShortLink[]
 }
 
-export const AddUrlForm = ({ onAdded }: AddUrlFormProps) => {
+export const AddUrlForm = ({ onAdded, shortLinks = [] }: AddUrlFormProps) => {
   const [longUrl, setLongUrl] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!longUrl.trim()) return
+    const trimmed = longUrl.trim()
+
+    const validationError = await SHORTLINK_VALIDATION.validate(trimmed, shortLinks)
+    if (validationError) {
+      setError(validationError)
+      return
+    }
 
     setLoading(true)
     setError(null)
 
     try {
-      await ShortLinkAPI.post(axiosInstance, longUrl.trim())
+      await ShortLinkAPI.post(apiClient, trimmed)
       setLongUrl('')
       onAdded?.()
     } catch {
