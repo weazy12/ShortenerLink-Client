@@ -1,11 +1,14 @@
 import { ABOUT_API } from "@/services/api/about/about-api";
-import { axiosInstance } from "@/services/api/axios";
+import apiClient from "@/services/auth/apiClient";
 import type { About } from "@/types/about";
 import { useEffect, useState } from "react";
+import { UpdateAboutFrom } from "./UpdateAboutFrom";
 import './AboutContent.scss';
+import { useAuth } from "@/hooks/useAuth";
 
 export const AboutContent = () => {
     const [aboutInfo, setAboutInfo] = useState<About | null>(null);
+    const { user } = useAuth();
     const [isEditing, setIsEditing] = useState(false);
     const [form, setForm] = useState({ title: '', description: '', author: '' });
     const [saving, setSaving] = useState(false);
@@ -13,18 +16,21 @@ export const AboutContent = () => {
 
     const handleFetchAbout = async () => {
         try {
-            const data = await ABOUT_API.getAll(axiosInstance);
+            const data = await ABOUT_API.getAll(apiClient);
             setAboutInfo(data);
         } catch (err) {
             console.error('Error fetching about info:', err);
         }
     };
 
+    const isAdmin = user?.roles.includes('Admin');
+
     useEffect(() => {
         handleFetchAbout();
     }, []);
 
     const handleEdit = () => {
+
         if (!aboutInfo) return;
         setForm({ title: aboutInfo.title, description: aboutInfo.description, author: aboutInfo.author });
         setError(null);
@@ -45,7 +51,7 @@ export const AboutContent = () => {
         setSaving(true);
         setError(null);
         try {
-            await ABOUT_API.put(axiosInstance, form);
+            await ABOUT_API.put(apiClient, form);
             await handleFetchAbout();
             setIsEditing(false);
         } catch {
@@ -58,48 +64,14 @@ export const AboutContent = () => {
     if (isEditing) {
         return (
             <div className="about-content">
-                <form className="about-form" onSubmit={handleSave}>
-                    <div className="about-form__field">
-                        <label className="about-form__label">Title</label>
-                        <input
-                            className="about-form__input"
-                            name="title"
-                            value={form.title}
-                            onChange={handleChange}
-                            required
-                        />
-                    </div>
-                    <div className="about-form__field">
-                        <label className="about-form__label">Description</label>
-                        <textarea
-                            className="about-form__textarea"
-                            name="description"
-                            value={form.description}
-                            onChange={handleChange}
-                            rows={5}
-                            required
-                        />
-                    </div>
-                    <div className="about-form__field">
-                        <label className="about-form__label">Author</label>
-                        <input
-                            className="about-form__input"
-                            name="author"
-                            value={form.author}
-                            onChange={handleChange}
-                            required
-                        />
-                    </div>
-                    {error && <p className="about-form__error">{error}</p>}
-                    <div className="about-form__actions">
-                        <button className="about-form__btn about-form__btn--save" type="submit" disabled={saving}>
-                            {saving ? 'Saving...' : 'Save'}
-                        </button>
-                        <button className="about-form__btn about-form__btn--cancel" type="button" onClick={handleCancel}>
-                            Cancel
-                        </button>
-                    </div>
-                </form>
+                <UpdateAboutFrom
+                    form={form}
+                    saving={saving}
+                    error={error}
+                    onChange={handleChange}
+                    onSubmit={handleSave}
+                    onCancel={handleCancel}
+                />
             </div>
         );
     }
@@ -109,7 +81,11 @@ export const AboutContent = () => {
             <h1 className="about-content__title">{aboutInfo?.title}</h1>
             <p className="about-content__description">{aboutInfo?.description}</p>
             <p className="about-content__author">{aboutInfo?.author}</p>
-            <button className="about-content__edit-btn" onClick={handleEdit}>Edit</button>
+            {isAdmin && (
+                <button className="about-content__edit-btn" onClick={handleEdit}>
+                    Edit
+                </button>
+            )}
         </div>
     );
 }

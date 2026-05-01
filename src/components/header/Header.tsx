@@ -1,5 +1,5 @@
 import { ROUTES } from '@/const/routes'
-import { useAuth } from '@/contexts/auth/useAuth'
+import { useAuth } from '@/hooks/useAuth'
 import './Header.scss'
 import { useEffect } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
@@ -8,6 +8,7 @@ export const Header = () => {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { isAuthenticated, user, logout } = useAuth()
+
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
@@ -42,7 +43,7 @@ export const Header = () => {
           </li>
           {isAuthenticated ? (
             <li className="main-layout__user">
-              <span className="main-layout__username">{user?.userName}</span>
+              <span className="main-layout__username">{user?.firstName}</span>
               <button className="main-layout__logout" onClick={handleLogout}>
                 Logout
               </button>

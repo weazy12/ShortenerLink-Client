@@ -1,25 +1,32 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '@/contexts/auth/useAuth';
+import { useAuth } from '@/hooks/useAuth';
 import { ROUTES } from '@/const/routes';
+import type { RegisterRequest } from '@/types/auth';
 import '../login/LoginPage.scss';
 
 export const RegisterPage = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [credentials, setCredentials] = useState<RegisterRequest>({
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+  });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setCredentials((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
     try {
-      await register(firstName, lastName, email, password);
+      await register(credentials);
       navigate(ROUTES.LOGIN);
     } catch {
       setError('Registration failed. Please try again.');
@@ -38,9 +45,10 @@ export const RegisterPage = () => {
             <input
               className="auth-form__input"
               type="text"
+              name="firstName"
               placeholder="John"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
+              value={credentials.firstName}
+              onChange={handleChange}
               disabled={loading}
               required
             />
@@ -50,9 +58,10 @@ export const RegisterPage = () => {
             <input
               className="auth-form__input"
               type="text"
+              name="lastName"
               placeholder="Doe"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
+              value={credentials.lastName}
+              onChange={handleChange}
               disabled={loading}
               required
             />
@@ -63,9 +72,10 @@ export const RegisterPage = () => {
           <input
             className="auth-form__input"
             type="email"
+            name="email"
             placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            value={credentials.email}
+            onChange={handleChange}
             disabled={loading}
             required
           />
@@ -75,9 +85,10 @@ export const RegisterPage = () => {
           <input
             className="auth-form__input"
             type="password"
+            name="password"
             placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            value={credentials.password}
+            onChange={handleChange}
             disabled={loading}
             required
           />
