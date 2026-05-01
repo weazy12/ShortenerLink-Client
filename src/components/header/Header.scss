@@ -1,0 +1,71 @@
+.main-layout {
+    &__header {
+        padding: 16px 24px;
+        background-color: #fff;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    &__nav {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+    }
+
+    &__logo {
+        font-weight: 700;
+        font-size: 18px;
+        text-decoration: none;
+        color: #111827;
+        margin-right: auto;
+    }
+
+    &__nav-list {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        a {
+            text-decoration: none;
+            color: #6b7280;
+            font-size: 15px;
+            transition: color 0.2s;
+
+            &:hover,
+            &.active {
+                color: #111827;
+                font-weight: 500;
+            }
+        }
+    }
+
+    &__user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    &__username {
+        font-size: 15px;
+        color: #111827;
+        font-weight: 500;
+    }
+
+    &__logout {
+        background: none;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 4px 12px;
+        font-size: 14px;
+        color: #6b7280;
+        cursor: pointer;
+        transition: color 0.2s, border-color 0.2s;
+
+        &:hover {
+            color: #ef4444;
+            border-color: #ef4444;
+        }
+    }
+}

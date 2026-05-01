@@ -2,6 +2,7 @@ import { createContext } from 'react';
 
 export interface AuthUser {
   accessToken: string;
+  userName: string;
 }
 
 export interface AuthContextType {
